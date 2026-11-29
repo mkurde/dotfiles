@@ -1,12 +1,6 @@
 # Home Mac only: `just homebrew-home`. Not part of `just all`.
 cask "keka"
 cask "lm-studio"
-# LLM wiki link tooling (ai repo, ADR 0003 trial)
-tap "iwe-org/iwe"
-# Pinned (`brew pin iwe`): third-party tap, pre-1.0 with breaking CLI changes. Upgrade on purpose:
-# `brew unpin iwe && brew upgrade iwe && brew pin iwe`. Brewfiles cannot pin; re-run on a new Mac.
-brew "iwe-org/iwe/iwe"
-brew "lychee"
 # Evernote backup DB + offline ENEX export (evernote-archive repo)
 brew "evernote-backup"
 # Note app trial: Evernote replacement candidate (evernote-archive repo)
