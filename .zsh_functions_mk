@@ -57,7 +57,8 @@ function _mk:note:new() {
   mkdir -p "$(dirname "${note}")"
   printf '%s\n' "${body}" > "${note}"
   echo "${note}"
-  code "${note}"
+  # With the repo as workspace folder: Foam and Claude Code need it.
+  code "${repo}" "${note}"
 }
 
 # Fill the Foam variables the templates use: _mk:note:fill <text> <title>
