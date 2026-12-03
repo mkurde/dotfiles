@@ -195,6 +195,27 @@ mk:daily-update:run_slow() {
     echo "" | tee -a "${log_file}"
 
     mk:daily-update:report_issues "${log_file}"
+    echo "Full log: ${log_file}"
+}
+
+# Per failed step: its log line range and deduplicated error lines; then the
+# version bumps of this run (brew's "name old -> new" table)
+mk:daily-update:issue_details() {
+    LC_ALL=C awk -v s="${2}" '
+        NR < s { next }
+        /^[A-Z][A-Za-z ]+\.\.\.$/ { start = NR; n = 0; split("", seen) }
+        /^[^ ]+ +[^ ]+ +-> +[^ ]+/ && !($1 in up) { up[$1] = $1 " " $2 " -> " $4; order[++u] = $1 }
+        /^Error: .* exited with status/ {
+            print "Failed: " $0 " (log lines " start "-" NR ")"
+            for (i = 1; i <= n; i++) print "  " det[i]
+            print ""
+            next
+        }
+        /ERROR|[Ee]rror:|[Ff]ailed|✗/ && !/[░█]/ && !($0 in seen) && n < 15 { seen[$0]; det[++n] = $0 }
+        END {
+            if (u) { print "Upgraded earlier in this run:"; for (i = 1; i <= u; i++) print "  " up[order[i]] }
+        }
+    ' "${1}"
 }
 
 # Scan this run's log for errors and surface them loudly + via macOS notification
@@ -229,8 +250,16 @@ mk:daily-update:report_issues() {
     echo "${r}========================================${n}"
     printf '%s\n' "${issues}"
     echo "${r}========================================${n}"
-    echo "Full log: daily-updates-log"
     echo
+
+    local start_line
+    start_line=$(LC_ALL=C grep -n '=== Slow updates started' "${log_file}" | tail -n 1 | cut -d: -f1)
+    echo "Prompt for Claude:"
+    echo "----------------------------------------"
+    echo "Investigate the ${count} issue(s) from the daily update run in ${log_file} (run starts at line ${start_line}). For each failed step, find the root cause, check whether a tool upgraded earlier in the same run caused it, and propose a fix."
+    echo
+    mk:daily-update:issue_details "${log_file}" "${start_line}"
+    echo "----------------------------------------"
 
     if command -v osascript &>/dev/null; then
         osascript -e "display notification \"${count} issue(s) — run daily-updates-log\" with title \"Daily updates\" sound name \"Basso\"" &>/dev/null || true
