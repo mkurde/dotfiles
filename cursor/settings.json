@@ -295,5 +295,6 @@
     "docker.extension.dockerEngineAvailabilityPrompt": false,
     "cursor.composer.queueMessageDefaultBehavior": "steer",
     "application.shellEnvironmentResolutionTimeout": 20,
-    "cursor.composer.codeBlockWordWrap": true
+    "cursor.composer.codeBlockWordWrap": true,
+    "claudeCode.preferredLocation": "panel"
 }
